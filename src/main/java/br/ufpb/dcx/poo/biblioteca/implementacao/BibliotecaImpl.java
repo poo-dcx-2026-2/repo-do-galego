@@ -74,7 +74,15 @@ public final class BibliotecaImpl implements Biblioteca, AcervoService, UsuarioS
         m=texto(m,"matricula");n=texto(n,"nome");if(usuarios.containsKey(m))throw new RecursoDuplicadoException("Matrícula duplicada");usuarios.put(m,new Usuario(m,n));
     }
     @Override public UsuarioView buscarUsuario(String m)throws RecursoNaoEncontradoException{return view(usuario(texto(m,"matricula")));}
-    @Override public List<UsuarioView> listarUsuarios(){return usuarios.values().stream().map(this::view).sorted(Comparator.comparing(UsuarioView::matricula)).toList();}
+   @Override
+public List<UsuarioView> listarUsuarios() {
+    return usuarios.values().stream()
+        .map(this::view)
+        .sorted(Comparator.comparing(
+            UsuarioView::nome,
+            String.CASE_INSENSITIVE_ORDER))
+        .toList();
+}
     @Override public void desativarUsuario(String m)throws RecursoNaoEncontradoException,OperacaoNaoPermitidaException{
         Usuario u=usuario(texto(m,"matricula"));if(ativos(m)>0)throw new OperacaoNaoPermitidaException("Usuário tem empréstimos ativos");u.ativo=false;
     }

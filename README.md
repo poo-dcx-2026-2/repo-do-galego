@@ -1,109 +1,63 @@
-# Sistema de Gestão de Biblioteca/Acervo
+# Biblioteca / Acervo — Java 21
 
-Projeto incremental da disciplina de **Programação Orientada a Objetos** — DCX/CCAE/UFPB.
+Projeto de POO construído sobre o template oficial. **O pacote `contrato/` não foi alterado.**
 
-Este repositório é o ponto de partida do seu projeto. Ele compila, executa e tem testes passando, mas está **deliberadamente incompleto** e contém decisões de design questionáveis. Encontrá-las, justificá-las e corrigi-las faz parte da disciplina.
+## Executar
 
----
+Requer JDK 21 e Maven. Na raiz: `mvn -B verify`.
 
-## Começando
+O ponto de entrada é `Fabrica.novaBiblioteca()`; cada chamada cria uma instância vazia e independente.
 
-Você precisa de **JDK 21** e **Maven**. No IntelliJ IDEA, abra a pasta do projeto e ele reconhece o `pom.xml` sozinho.
+## Funcionalidades
 
-```bash
-mvn -B verify      # compila e roda os testes
-mvn -B test        # só os testes
-```
+Cadastro, busca e listagem de itens, exemplares e usuários; busca por título e categoria; baixa de exemplar; ativação/desativação de usuários; empréstimos com prazo de 14 dias e limite de 3; devolução; atraso; reservas FIFO; cancelamento; relatórios; importação; persistência por `salvar()` e `carregar()`.
 
-Se tudo estiver certo, você verá `Tests run: 19, Failures: 0, Errors: 0, Skipped: 5`.
+## Persistência
 
-Os 5 pulados são os testes marcados com `@Disabled`: eles cobrem o que você ainda vai implementar. Remova a anotação de cada um quando implementar o método correspondente.
-
----
-
-## Mapa do projeto
-
-```
-src/main/java/br/ufpb/dcx/poo/biblioteca/
-├── contrato/          ← CONGELADO. Não edite nada aqui.
-│   ├── Biblioteca.java              ponto único de acesso aos serviços
-│   ├── AcervoService.java           itens e exemplares
-│   ├── UsuarioService.java          usuários
-│   ├── EmprestimoService.java       empréstimos, devoluções e reservas
-│   ├── RelatorioService.java        consultas e importação em lote
-│   ├── *View.java                   o que as consultas devolvem
-│   ├── Status*.java                 estados de exemplar e de empréstimo
-│   └── excecoes/                    a hierarquia de erros do sistema
-│
-├── Fabrica.java       ← nome e assinatura congelados; o corpo é seu
-│
-└── inicial/           ← ponto de partida; altere, mova, renomeie ou apague
-    ├── Item.java
-    ├── Exemplar.java
-    ├── AcervoEmMemoria.java
-    ├── UsuariosEmMemoria.java
-    ├── EmprestimosNaoImplementados.java
-    ├── RelatoriosNaoImplementados.java
-    └── BibliotecaInicial.java
-
-src/test/java/…       ← seus testes; comece pelos que já estão aqui
-dados/                ← arquivos de exemplo
-.github/workflows/    ← a integração contínua, já configurada
-```
-
----
-
-## As duas regras
-
-**1. O pacote `contrato` é congelado.** Não renomeie, não altere assinaturas, não acrescente nem remova métodos. Os testes de correção são escritos contra esses tipos: se você mudar qualquer coisa ali, eles não compilam e a entrega não pode ser avaliada.
-
-**2. `Fabrica.novaBiblioteca()` precisa continuar funcionando.** É por esse método que os testes obtêm o seu sistema. Você vai trocar o que ele devolve — não troque o nome, o pacote nem a assinatura. Cada chamada precisa devolver uma instância nova e independente.
-
-Fora isso, **tudo é seu**. O pacote `inicial` não é modelo: é matéria-prima. Você pode reescrevê-lo inteiro.
-
----
-
-## O que já funciona e o que falta
-
-| Serviço | Situação |
-|---|---|
-| `AcervoService` | `cadastrarItem`, `buscarItem` e `listarItens` funcionam para os casos simples. O resto é seu. |
-| `UsuarioService` | `cadastrarUsuario`, `buscarUsuario` e `listarUsuarios` funcionam. `desativar`/`reativar` são da Entrega 2. |
-| `EmprestimoService` | Esqueleto. Entrega 2. |
-| `RelatorioService` | Esqueleto. Entrega 3. |
-| `Biblioteca.salvar/carregar` | Esqueleto. Entrega 2. |
-
-Métodos ainda não implementados lançam `UnsupportedOperationException` com a indicação da entrega. Cada mensagem diz o que fazer.
-
----
-
-## Um aviso honesto
-
-O código do pacote `inicial` **tem problemas**. Alguns são de design e você vai reconhecê-los conforme a disciplina avançar. Pelo menos um é um defeito de comportamento que os testes atuais **não** pegam: o sistema faz a coisa errada em uma situação que ninguém testou ainda.
-
-Isso é proposital. Encontrar esse tipo de defeito — reproduzir, escrever o teste que falha, corrigir, ver o teste passar — é uma das competências avaliadas. Não confie em suíte verde como prova de correção.
-
----
+Diretório padrão `dados/`; configurar com `-Dbiblioteca.dados=/caminho`. Os arquivos `itens.txt`, `exemplares.txt`, `usuarios.txt`, `emprestimos.txt` e `reservas.txt` usam UTF-8, `;` e campos textuais Base64 URL-safe. `carregar()` é explícito e transacional em memória.
 
 ## Extensão autoral
 
-Sua equipe escolhe um acervo próprio: jogos, filmes, quadrinhos, instrumentos, obras locais, recursos de laboratório. A extensão vive **por fora** do contrato — novos tipos, novos serviços, novas regras — e precisa incluir ao menos **uma regra de negócio própria**, documentada abaixo, que os testes de correção não conhecem e que você demonstra na defesa.
+`BibliotecaImpl.disponibilidadePorCategoria()` retorna mapa imutável da quantidade de exemplares disponíveis por categoria, sem alterar as interfaces oficiais.
 
-### Nossa extensão
+## Organização e decisões
 
-> Substitua esta seção: qual acervo, qual regra de negócio própria, o que ela muda no comportamento do sistema.
+Ver `docs/modelo.puml` e `docs/decisoes.md`. Identidades são finais, coleções são privadas, visões retornadas são records imutáveis. O tombo é globalmente único.
 
----
+## Entrega colaborativa
 
-## Uso de ferramentas de IA
+A equipe deve criar seu repositório público `equipe-NN-acervo`, configurar o e-mail privado GitHub, abrir PRs e registrar revisão real de outro integrante. Essas ações não foram simuladas no pacote.
 
-O uso é permitido como apoio, desde que declarado em [`DECLARACAO-DE-USO-DE-IA.md`](DECLARACAO-DE-USO-DE-IA.md). Você continua responsável por explicar, testar e adaptar todo o código entregue — inclusive em uma alteração feita presencialmente, sem consulta, na defesa da Entrega 3.
+## Limitações de verificação
 
----
+A compilação com `javac` (JDK 21) e um teste de integração simples foram executados. A execução integral do Maven/JUnit e os testes ocultos do professor ainda precisam ser verificados no ambiente da equipe.
 
-## Equipe
+## Regressão investigada
+Cadastrar 001/Zelia, 003/ana e 002/Bruno e listar usuários. Antes a ordenação era pela matrícula; o resultado esperado é 003, 002, 001. O teste RegressaoOrdenacaoTest reproduz o defeito. A correção usa comparação de nome sem distinção de caixa e matrícula como desempate. LinkedHashMap permite busca por identidade e preserva chegada das reservas; List representa resultados ordenados e Set elimina duplicatas nos relatórios. A persistência é delegada a PersistenciaArquivos.
 
-| Nome | Matrícula | GitHub |
-|---|---|---|
-| | | |
-| | | |
+## Validação desta revisão
+Código principal compilado com javac 21. Maven/JUnit não disponível no ambiente de preparação; executar mvn -B verify no GitHub. PNG gerado com Graphviz a partir das mesmas relações do PlantUML.                         
+
+## Demonstração do teste de regressão
+
+Após a devolutiva do professor, foi realizada uma demonstração da reprodução e correção do defeito de ordenação dos usuários na branch `demonstracao-regressao`.
+
+O método `listarUsuarios()` ordenava os usuários pela matrícula, quando deveria ordená-los pelo nome, ignorando maiúsculas e minúsculas.
+
+Para reproduzir o defeito, foi utilizado um teste de regressão em que a ordem dos nomes era diferente da ordem das matrículas.
+
+- Resultado esperado: 003, 002, 001.
+- Resultado obtido antes da correção: 001, 002, 003.
+- Antes da correção: 20 testes executados, com uma falha.
+- Após a correção: 20 testes aprovados, sem falhas, erros ou testes ignorados.
+
+A correção utilizou `Comparator.comparing` com `String.CASE_INSENSITIVE_ORDER`.
+
+### Evidências no histórico
+
+- Commit `47ad559`: recuperação da implementação original.
+- Commit `06e23fa`: inclusão do teste de regressão, inicialmente em diretório incorreto.
+- Commit `e01932e`: correção da localização do teste e reprodução do defeito.
+- Commit `a4e2341`: correção da ordenação dos usuários.
+
+A demonstração foi realizada posteriormente à devolutiva do professor, mantendo o histórico real das alterações.

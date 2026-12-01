@@ -36,4 +36,28 @@ A compilação com `javac` (JDK 21) e um teste de integração simples foram exe
 Cadastrar 001/Zelia, 003/ana e 002/Bruno e listar usuários. Antes a ordenação era pela matrícula; o resultado esperado é 003, 002, 001. O teste RegressaoOrdenacaoTest reproduz o defeito. A correção usa comparação de nome sem distinção de caixa e matrícula como desempate. LinkedHashMap permite busca por identidade e preserva chegada das reservas; List representa resultados ordenados e Set elimina duplicatas nos relatórios. A persistência é delegada a PersistenciaArquivos.
 
 ## Validação desta revisão
-Código principal compilado com javac 21. Maven/JUnit não disponível no ambiente de preparação; executar mvn -B verify no GitHub. PNG gerado com Graphviz a partir das mesmas relações do PlantUML.
+Código principal compilado com javac 21. Maven/JUnit não disponível no ambiente de preparação; executar mvn -B verify no GitHub. PNG gerado com Graphviz a partir das mesmas relações do PlantUML.                         
+
+## Demonstração do teste de regressão
+
+Após a devolutiva do professor, foi realizada uma demonstração da reprodução e correção do defeito de ordenação dos usuários na branch `demonstracao-regressao`.
+
+O método `listarUsuarios()` ordenava os usuários pela matrícula, quando deveria ordená-los pelo nome, ignorando maiúsculas e minúsculas.
+
+Para reproduzir o defeito, foi utilizado um teste de regressão em que a ordem dos nomes era diferente da ordem das matrículas.
+
+- Resultado esperado: 003, 002, 001.
+- Resultado obtido antes da correção: 001, 002, 003.
+- Antes da correção: 20 testes executados, com uma falha.
+- Após a correção: 20 testes aprovados, sem falhas, erros ou testes ignorados.
+
+A correção utilizou `Comparator.comparing` com `String.CASE_INSENSITIVE_ORDER`.
+
+### Evidências no histórico
+
+- Commit `47ad559`: recuperação da implementação original.
+- Commit `06e23fa`: inclusão do teste de regressão, inicialmente em diretório incorreto.
+- Commit `e01932e`: correção da localização do teste e reprodução do defeito.
+- Commit `a4e2341`: correção da ordenação dos usuários.
+
+A demonstração foi realizada posteriormente à devolutiva do professor, mantendo o histórico real das alterações.

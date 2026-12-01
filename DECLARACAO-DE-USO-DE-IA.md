@@ -10,7 +10,7 @@ sim.
 ## Equipe
 
 | Nome | Matrícula |
-|---|---|
+|Yuri Rafael|20230102751|
 | | |
 
 ## Uso declarado
@@ -18,7 +18,7 @@ sim.
 Uma linha por uso relevante. Se não houve uso, escreva "Não houve uso de ferramentas de IA".
 
 | Data | Ferramenta | Finalidade | Arquivos/trechos afetados | O que foi revisado e alterado por vocês |
-|---|---|---|---|---|
+usei a IA para melhor organizar o meu código
 | | | | | |
 
 ## Compromisso

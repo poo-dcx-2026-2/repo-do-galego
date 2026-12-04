@@ -61,3 +61,17 @@ A correção utilizou `Comparator.comparing` com `String.CASE_INSENSITIVE_ORDER`
 - Commit `a4e2341`: correção da ordenação dos usuários.
 
 A demonstração foi realizada posteriormente à devolutiva do professor, mantendo o histórico real das alterações.
+
+Entrega 3 — Relatórios com Streams
+
+Nesta entrega, foram implementados os quatro relatórios utilizando a API de Streams do Java 21, com operações de filtragem, agrupamento, ordenação e agregação de dados.
+
+Foram adicionados 10 testes específicos para os relatórios, contemplando regras de negócio, ordenação, agrupamento, tratamento de parâmetros inválidos e eliminação de duplicidades.
+
+Validação automatizada
+- Total de testes executados: 36.
+- Falhas: 0.
+- Erros: 0.
+- Testes ignorados: 0.
+- Resultado: BUILD SUCCESS.
+A implementação foi validada pelo GitHub Actions na branch entrega-3-relatorios, preservando as funcionalidades das entregas anteriores.

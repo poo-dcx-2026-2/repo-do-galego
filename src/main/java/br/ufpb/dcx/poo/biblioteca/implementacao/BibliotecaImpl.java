@@ -115,10 +115,46 @@ public final class BibliotecaImpl implements Biblioteca, AcervoService, UsuarioS
     @Override public void cancelarReserva(String id)throws RecursoNaoEncontradoException{
         id=texto(id,"id");Reserva r=reservas.remove(id);if(r==null)throw new RecursoNaoEncontradoException("Reserva não encontrada");if(r.tombo!=null)atribuirProximaReserva(exemplares.get(r.tombo));
     }
-    @Override public List<ItemView> itensMaisEmprestados(int n){if(n<0)throw new DadosInvalidosException("n negativo");Map<String,Long> counts=emprestimos.values().stream().collect(Collectors.groupingBy(e->exemplares.get(e.tombo).item,Collectors.counting()));return listarItens().stream().sorted(Comparator.<ItemView>comparingLong(i->counts.getOrDefault(i.codigo(),0L)).reversed().thenComparing(TITULO)).limit(n).toList();}
-    @Override public Map<String,Long> emprestimosPorCategoria(){Map<String,Long> r=new TreeMap<>();for(Emprestimo e:emprestimos.values()){String c=itens.get(exemplares.get(e.tombo).item).categoria;r.merge(c,1L,Long::sum);}return Collections.unmodifiableMap(r);}
-    @Override public List<UsuarioView> usuariosComAtraso(LocalDate d){data(d);Set<String> matriculas=emprestimos.values().stream().filter(e->e.atrasado(d)).map(e->e.matricula).collect(Collectors.toSet());return listarUsuarios().stream().filter(u->matriculas.contains(u.matricula())).toList();}
-    @Override public double taxaDeOcupacaoDoAcervo(){long total=exemplares.values().stream().filter(e->e.status!=StatusExemplar.INDISPONIVEL).count();return total==0?0.0:(double)exemplares.values().stream().filter(e->e.status==StatusExemplar.EMPRESTADO).count()/total;}
+    @Override public List<ItemView> itensMaisEmprestados(int n) {
+        if (n <= 0) throw new DadosInvalidosException("n deve ser positivo");
+        Map<String, Long> counts = emprestimos.values().stream()
+                .collect(Collectors.groupingBy(e -> exemplares.get(e.tombo).item,
+                        Collectors.counting()));
+        return itens.values().stream()
+                .filter(i -> counts.containsKey(i.codigo))
+                .map(this::view)
+                .sorted(Comparator.<ItemView>comparingLong(i -> counts.get(i.codigo()))
+                        .reversed().thenComparing(TITULO))
+                .limit(n)
+                .toList();
+    }
+    @Override public Map<String, Long> emprestimosPorCategoria() {
+        return Collections.unmodifiableMap(emprestimos.values().stream()
+                .map(e -> exemplares.get(e.tombo).item)
+                .map(itens::get)
+                .map(i -> i.categoria.toLowerCase(Locale.ROOT))
+                .collect(Collectors.groupingBy(c -> c, TreeMap::new, Collectors.counting())));
+    }
+    @Override public List<UsuarioView> usuariosComAtraso(LocalDate d) {
+        data(d);
+        return emprestimos.values().stream()
+                .filter(e -> e.atrasado(d))
+                .map(e -> e.matricula)
+                .distinct()
+                .sorted()
+                .map(usuarios::get)
+                .map(this::view)
+                .toList();
+    }
+    @Override public double taxaDeOcupacaoDoAcervo() {
+        long total = exemplares.values().stream()
+                .filter(e -> e.status != StatusExemplar.INDISPONIVEL)
+                .count();
+        long ocupados = exemplares.values().stream()
+                .filter(e -> e.status == StatusExemplar.EMPRESTADO)
+                .count();
+        return total == 0 ? 0.0 : (double) ocupados / total;
+    }
     @Override public int importarItensEmLote(Path arquivo)throws PersistenciaException{
         try{int n=0;for(String linha:Files.readAllLines(arquivo,StandardCharsets.UTF_8)){if(linha.isBlank()||linha.startsWith("#"))continue;String[] a=linha.split(";",-1);if(a.length!=5)throw new IOException("Linha inválida");try{cadastrarItem(a[0],a[1],a[2],a[3],Integer.parseInt(a[4]));n++;}catch(RecursoDuplicadoException ignored){}}return n;}catch(Exception ex){throw erro("Erro ao importar itens",ex);}
     }
